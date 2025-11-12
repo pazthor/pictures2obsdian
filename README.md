@@ -2,6 +2,30 @@
 
 A full-stack application that allows users to extract text from images using OCR, edit the extracted content in Markdown format, and save it to an Obsidian vault with metadata.
 
+## Quick Start
+
+**Using Docker Compose (Easiest):**
+```bash
+# 1. Clone and navigate to the project
+git clone <repository-url>
+cd pictures2obsdian
+
+# 2. Create .env file with your API keys (see "Getting API Keys" section below)
+cp .env.example .env
+# Edit .env and add your actual API keys
+
+# 3. Update docker-compose.yml with your Obsidian vault path
+
+# 4. Run the application
+docker-compose up -d
+
+# 5. Open your browser to http://localhost:8000
+```
+
+That's it! You're ready to start converting images to Obsidian notes.
+
+---
+
 ## Project Overview
 
 This application combines OCR (Optical Character Recognition) technology with Markdown editing capabilities to streamline the process of digitizing physical documents and storing them in an organized manner in Obsidian. The workflow is as follows:
@@ -37,11 +61,104 @@ The frontend is built with React and Vite and provides a user-friendly interface
 - Editing document metadata (title, category, tags)
 - Saving the document to Obsidian
 
+## Getting API Keys
+
+Before you can use this application, you'll need to obtain API keys from two providers:
+
+### 1. Mistral AI API Key (for OCR)
+
+1. Visit [Mistral AI Console](https://console.mistral.ai/)
+2. Sign up for an account or log in
+3. Navigate to **API Keys** section
+4. Click **Create new key**
+5. Copy your API key and save it securely
+6. **Pricing**: Mistral AI offers free credits for new users. Check their [pricing page](https://mistral.ai/technology/#pricing) for details.
+
+### 2. OpenAI API Key (for Metadata Analysis)
+
+1. Visit [OpenAI Platform](https://platform.openai.com/)
+2. Sign up for an account or log in
+3. Navigate to **API Keys** in your account settings
+4. Click **Create new secret key**
+5. Copy your API key and save it securely
+6. **Pricing**: OpenAI charges per token used. This application uses GPT-4 which is approximately $0.03 per 1K input tokens. Check [OpenAI pricing](https://openai.com/api/pricing/) for current rates.
+
+### 3. Obsidian Vault
+
+- You need an existing Obsidian vault or create a new one
+- Note the absolute path to your vault directory
+- **Example paths:**
+  - Windows: `C:\Users\YourName\Documents\ObsidianVault`
+  - macOS: `/Users/YourName/Documents/ObsidianVault`
+  - Linux: `/home/yourname/Documents/ObsidianVault`
+
+---
+
 ## Setup Instructions
 
-There are two ways to run this application: using Docker (recommended for production) or local development setup.
+There are three ways to run this application: using Docker Compose (easiest), Docker (recommended for production), or local development setup.
 
-### Option 1: Docker Setup (Recommended)
+### Option 1: Docker Compose (Easiest)
+
+#### Prerequisites
+- Docker and Docker Compose installed on your system
+- An Obsidian vault
+- API keys for Mistral AI and OpenAI (see "Getting API Keys" section above)
+
+#### Steps
+
+1. **Clone the repository:**
+   ```bash
+   git clone <repository-url>
+   cd pictures2obsdian
+   ```
+
+2. **Create environment file:**
+   ```bash
+   cp .env.example .env
+   ```
+   Edit `.env` and add your actual API keys:
+   ```env
+   OPENAI_API_KEY=sk-proj-xxxxxxxxxxxxxxxx
+   MISTRAL_API_KEY=xxxxxxxxxxxxxxxx
+   OBSIDIAN_VAULT_PATH=/path/to/your/obsidian/vault
+   ```
+
+3. **Update docker-compose.yml with your Obsidian vault path:**
+
+   Edit line 32 in `docker-compose.yml`:
+   ```yaml
+   # Change this line:
+   device: "${OBSIDIAN_VAULT_PATH:-/tmp/obsidian-vault}"
+
+   # To your actual path:
+   # Windows example:
+   device: "C:\\Users\\YourName\\Documents\\ObsidianVault"
+
+   # Linux/macOS example:
+   device: "/home/yourname/Documents/ObsidianVault"
+   ```
+
+4. **Start the application:**
+   ```bash
+   docker-compose up -d
+   ```
+
+5. **Access the application:**
+   - Open your browser and navigate to `http://localhost:8000`
+   - The application is now ready to use!
+
+6. **View logs (optional):**
+   ```bash
+   docker-compose logs -f
+   ```
+
+7. **Stop the application:**
+   ```bash
+   docker-compose down
+   ```
+
+### Option 2: Docker Setup (Manual)
 
 #### Prerequisites
 - Docker installed on your system
@@ -86,7 +203,7 @@ There are two ways to run this application: using Docker (recommended for produc
    - Open `http://localhost:8000` in your browser
    - The application serves both frontend and API from the same port
 
-### Option 2: Local Development Setup
+### Option 3: Local Development Setup
 
 #### Prerequisites
 - Python 3.8+ for the backend
@@ -139,34 +256,123 @@ There are two ways to run this application: using Docker (recommended for produc
 
 ### Accessing the Application
 
-- **Docker**: Navigate to `http://localhost:8000`
+- **Docker/Docker Compose**: Navigate to `http://localhost:8000`
 - **Local Development**: Navigate to `http://localhost:5173` (frontend) with backend on `http://localhost:8000`
 
-### Using the Application
+### Step-by-Step Workflow
 
-1. **Upload an Image**:
-   - Drag and drop an image onto the upload area, or click to select a file
-   - Supported formats: JPEG, PNG, GIF, BMP, WebP
-   - Maximum file size: 5MB
+#### 1. Upload an Image 📤
 
-2. **Edit Extracted Content**:
-   - The extracted text will be displayed in the Markdown editor
-   - You can switch between "Write" and "Preview" modes to see how the Markdown will render
-   - Make any necessary edits to the content
+- **Drag and drop** an image onto the upload area, or **click to browse** and select a file
+- **Supported formats**: JPEG, PNG, GIF, BMP, WebP
+- **Maximum file size**: 5MB
+- **Best practices**:
+  - Use clear, high-contrast images for better OCR accuracy
+  - Images with printed text work better than handwritten text
+  - Good examples: book pages, documents, slides, whiteboard photos
 
-3. **Edit Document Metadata**:
-   - The system will suggest a title, category, and tags based on the content
-   - You can edit these suggestions or add your own
-   - To add a tag, type it in the input field and press Enter or click "Add"
-   - To remove a tag, click the "×" button next to it
+#### 2. OCR Processing ⚙️
 
-4. **Save to Obsidian**:
-   - Click the "Save to Obsidian" button to save the document to your Obsidian vault
-   - The document will be saved with the specified title, category, and tags
-   - Any images in the document will also be saved to the vault
+- The application sends your image to Mistral AI's OCR service
+- Processing typically takes 5-15 seconds depending on image complexity
+- You'll see a loading indicator while processing
+- The extracted text will be displayed in Markdown format
 
-5. **Start Over**:
-   - Click the "Clear & Start Over" button to reset the form and start with a new image
+#### 3. Edit Extracted Content ✏️
+
+- Review the extracted text in the **Markdown editor**
+- Switch between **"Write"** and **"Preview"** modes:
+  - **Write mode**: Edit the raw Markdown
+  - **Preview mode**: See how it will render in Obsidian
+- Make any necessary corrections or formatting adjustments
+- The editor supports full Markdown syntax (headers, lists, links, code blocks, etc.)
+
+#### 4. Review AI-Suggested Metadata 🏷️
+
+The system automatically analyzes your content and suggests:
+
+- **Title**: A descriptive name for your document
+- **Category**: Classification (e.g., Tutorial, Reference, Book, Research Paper, Technical Report)
+- **Tags**: 3-6 relevant keywords
+
+**Editing metadata:**
+- Click any field to edit suggestions
+- **Tags**:
+  - Type a tag and press **Enter** or click **"Add"** to add it
+  - Click the **"×"** button next to a tag to remove it
+  - Tags will be formatted with # prefix in Obsidian (e.g., `#python` `#machine_learning`)
+
+#### 5. Save to Obsidian 💾
+
+- Click the **"Save to Obsidian"** button
+- The document will be saved to: `your-vault/[category]/[title].md`
+- Any images extracted from the document will be saved alongside the markdown file
+- Image references in the markdown will be automatically updated
+
+**Example:**
+```
+Title: "Getting Started with PyTorch"
+Category: "tutorial"
+Tags: ["pytorch", "deep learning", "python"]
+
+Saved to: tutorial/getting_started_with_pytorch.md
+Images saved: tutorial/getting_started_with_pytorchimage_001.png
+```
+
+#### 6. Start Over 🔄
+
+- Click the **"Clear & Start Over"** button to process a new image
+- This resets the entire form and takes you back to the upload screen
+
+---
+
+## Obsidian Vault Structure
+
+The application automatically organizes your documents in a structured way:
+
+```
+your-obsidian-vault/
+├── tutorial/
+│   ├── getting_started_with_pytorch.md
+│   ├── getting_started_with_pytorchimage_001.png
+│   └── python_basics_for_beginners.md
+├── reference/
+│   ├── api_documentation.md
+│   └── command_cheat_sheet.md
+├── book/
+│   ├── chapter_1_introduction.md
+│   └── chapter_1_introductionimage_001.png
+├── research_paper/
+│   └── transformer_architecture_explained.md
+└── technical_report/
+    └── quarterly_performance_analysis.md
+```
+
+### File Naming Convention
+
+- **Titles** are converted to snake_case (lowercase with underscores)
+- **Categories** become subdirectories
+- **Images** are named: `[document_title]image_[number].png`
+- **Tags** are added at the top of the markdown file in Obsidian format:
+  ```markdown
+  #python #pytorch #deep_learning #machine_learning
+
+  # Getting Started with PyTorch
+
+  Your content here...
+  ```
+
+### Supported Categories
+
+The AI will typically suggest one of these categories:
+- `tutorial` - Step-by-step guides and how-tos
+- `reference` - Quick reference materials, cheat sheets
+- `book` - Book chapters or excerpts
+- `research_paper` - Academic papers and articles
+- `technical_report` - Technical documentation and reports
+- `notes` - General notes and miscellaneous content
+
+You can also create custom categories by typing your own!
 
 ## Technologies Used
 
@@ -228,19 +434,193 @@ docker run -p 8000:8000 -v obsidian-ocr-volume:/app/api_vault pictures2obsidian
 
 ## Troubleshooting
 
-### Docker Issues
-- **Build Errors**: Ensure `.env` file exists in root directory with API keys
-- **Volume Mount Issues**: Verify your Obsidian vault path is correct when creating the volume
-- **Port Conflicts**: Change `-p 8001:8000` if port 8000 is already in use
+### Common Issues and Solutions
 
-### API Issues
-- **API Key Errors**: Verify API keys in `.env` file are correct and valid
-- **File Size Errors**: Images larger than 5MB will be rejected
-- **Network Errors**: Ensure API endpoints use `/api/` prefix
+#### Docker Issues
 
-### Development Issues
-- **CORS Errors**: In development mode, frontend (port 5173) and backend (port 8000) run separately
-- **Static Files**: Frontend is only served by backend in production/Docker mode
+**Problem: Docker build fails with "no such file or directory: .env"**
+```
+Solution: Create a .env file in the root directory with your API keys:
+cp .env.example .env
+# Then edit .env with your actual API keys
+```
+
+**Problem: Volume mount fails or vault path not found**
+```
+Solution: Verify your Obsidian vault path in docker-compose.yml line 32:
+- Check the path exists and is accessible
+- Use absolute paths, not relative
+- Windows users: Use double backslashes (C:\\Users\\...)
+- Linux/macOS: Ensure proper permissions (chmod 755)
+```
+
+**Problem: Port 8000 is already in use**
+```
+Solution: Change the port mapping in docker-compose.yml:
+ports:
+  - "8001:8000"  # Use 8001 instead
+Then access at http://localhost:8001
+```
+
+**Problem: Container starts but application doesn't respond**
+```
+Solution: Check the logs:
+docker-compose logs -f
+
+Common issues:
+- Missing API keys in .env file
+- Invalid API keys
+- Network connectivity issues
+```
+
+#### API Issues
+
+**Problem: "Invalid API key" or "Authentication failed"**
+```
+Solution:
+1. Verify API keys are correct in your .env file
+2. Check for extra spaces or newlines in the API key
+3. Ensure keys are still active (not expired or revoked)
+4. For OpenAI: Verify you have credits in your account
+5. For Mistral: Check your quota hasn't been exceeded
+```
+
+**Problem: "Rate limit exceeded"**
+```
+Solution:
+- You've hit the API rate limit
+- Wait a few minutes before trying again
+- Consider upgrading your API plan for higher limits
+- For OpenAI: Check https://platform.openai.com/account/rate-limits
+```
+
+**Problem: "Image size too large"**
+```
+Solution:
+- Maximum file size is 5MB
+- Compress your image before uploading
+- Use tools like TinyPNG or reduce image dimensions
+```
+
+**Problem: "Request timeout" or "Connection error"**
+```
+Solution:
+- Check your internet connection
+- API services might be temporarily down (check status pages)
+- Try again in a few minutes
+- Verify firewall isn't blocking API requests
+```
+
+#### OCR Quality Issues
+
+**Problem: Poor text extraction or lots of errors**
+```
+Solution:
+- Use higher resolution images (at least 300 DPI for scanned documents)
+- Ensure good lighting and contrast
+- Avoid blurry or tilted images
+- Printed text works better than handwritten
+- Try preprocessing the image (increase contrast, straighten)
+```
+
+**Problem: Some text is missing or images aren't extracted**
+```
+Solution:
+- Mistral AI's OCR may not detect all content
+- Manually add missing text in the editing stage
+- Complex layouts may require manual correction
+```
+
+#### Obsidian Integration Issues
+
+**Problem: Files aren't appearing in Obsidian**
+```
+Solution:
+1. Check the vault path is correct (verify in .env or docker-compose.yml)
+2. Ensure Obsidian vault is open in the Obsidian app
+3. Try refreshing the vault in Obsidian (Ctrl+R or Cmd+R)
+4. Check file permissions on the vault directory
+5. Verify the category subdirectory was created
+```
+
+**Problem: Images show as broken links in Obsidian**
+```
+Solution:
+- Check that image files were saved in the same directory
+- Verify image references use correct format: ![](filename.png)
+- Try absolute paths if relative paths don't work
+```
+
+**Problem: Tags aren't recognized in Obsidian**
+```
+Solution:
+- Tags should be at the top of the file with # prefix
+- Ensure no spaces in tags (use underscores: #machine_learning)
+- Tags with spaces need format: #[[tag with spaces]]
+```
+
+#### Development Issues
+
+**Problem: CORS errors in browser console**
+```
+Solution:
+- In development mode, frontend and backend run separately
+- Ensure backend is running on port 8000
+- Check CORS settings in back_end/main.py
+- Allowed origins: http://localhost:3000 and http://localhost:5173
+```
+
+**Problem: Frontend shows but can't connect to backend**
+```
+Solution:
+1. Verify backend is running: http://localhost:8000/docs
+2. Check API URLs in frontend configuration
+3. Ensure no firewall blocking localhost connections
+4. Try restarting both frontend and backend
+```
+
+**Problem: Python dependencies fail to install**
+```
+Solution:
+pip install --upgrade pip
+pip install -r back_end/requirements.txt --no-cache-dir
+
+If specific packages fail, try installing them individually
+```
+
+**Problem: npm install fails**
+```
+Solution:
+1. Clear npm cache: npm cache clean --force
+2. Delete node_modules and package-lock.json
+3. Run npm install again
+4. If still fails, try: npm install --legacy-peer-deps
+```
+
+### Getting Help
+
+If you're still experiencing issues:
+
+1. **Check the logs**:
+   - Docker: `docker-compose logs -f`
+   - Backend: Check console output from `python main.py`
+   - Frontend: Check browser console (F12)
+
+2. **Verify configuration**:
+   - API keys are valid and have credits
+   - Paths are correct (Obsidian vault exists)
+   - All services are running
+
+3. **Test components individually**:
+   - Test OCR: POST to `http://localhost:8000/api/ocr/process`
+   - Test metadata analysis: POST to `http://localhost:8000/api/markdown/analyze`
+   - Check API docs: `http://localhost:8000/docs`
+
+4. **Create an issue**: If nothing works, create a GitHub issue with:
+   - Your operating system
+   - Docker/local setup
+   - Error messages from logs
+   - Steps to reproduce the problem
 
 ## Future Improvements
 
